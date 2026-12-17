@@ -681,10 +681,24 @@ class _ShellState extends State<Shell> {
                     Icons.person_outline,
                     'Profil Saya',
                     Colors.blue,
-                    () => info(
-                      'Profil Saya',
-                      Text(
-                        '${data['name']} • ${data['role']}\n${data['email']}\n${data['outlet']}',
+                    () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => AccountPage(api, data, widget.exit),
+                        ),
+                      );
+                      if (mounted) load();
+                    },
+                  ),
+                  option(
+                    Icons.lock_outline,
+                    'Ganti Kata Sandi',
+                    Colors.deepOrange,
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => PasswordPage(api, widget.exit),
                       ),
                     ),
                   ),
@@ -698,11 +712,9 @@ class _ShellState extends State<Shell> {
                     Icons.storefront_outlined,
                     'Outlet Saya',
                     Colors.orange,
-                    () {
-                      setState(() {
-                        tab = 0;
-                        summary = 2;
-                      });
+                    () async {
+                      await Navigator.push(context, MaterialPageRoute(builder: (_) => AccountPage(api, data, widget.exit)));
+                      if (mounted) load();
                     },
                   ),
                   option(
@@ -711,8 +723,30 @@ class _ShellState extends State<Shell> {
                     Colors.purple,
                     () => info(
                       'Cara Scan',
-                      const Text(
-                        'Buka detail transaksi untuk melihat QR nota. Gunakan kamera perangkat lain di menu Scan atau ketik nomor transaksi, misalnya TR/00001.',
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Icon(
+                            Icons.qr_code_scanner_rounded,
+                            size: 60,
+                            color: red,
+                          ),
+                          gap(16),
+                          txt('Temukan transaksi dengan mudah', 18, bold),
+                          gap(10),
+                          const Text(
+                            '1. Buka detail transaksi untuk menampilkan QR nota.\n\n2. Pilih Scan dan aktifkan kamera, lalu arahkan kamera ke QR.\n\n3. Jika kamera tidak tersedia, masukkan nomor nota seperti TR/00001.',
+                          ),
+                          gap(18),
+                          FilledButton.icon(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              select(2);
+                            },
+                            icon: const Icon(Icons.qr_code_scanner),
+                            label: const Text('Buka Scan'),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -722,8 +756,27 @@ class _ShellState extends State<Shell> {
                     Colors.pink,
                     () => info(
                       'Privasi demo',
-                      const Text(
-                        'Sesi disimpan di memori sampai keluar atau aplikasi ditutup. Pesanan tersimpan di database demo. Gunakan nama fiktif saat mencoba aplikasi.',
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          txt('Data yang digunakan', 17, bold),
+                          gap(8),
+                          const Text(
+                            'Aplikasi menyimpan nama pelanggan, layanan, pembayaran dan tanggal pesanan di database outlet.',
+                          ),
+                          gap(16),
+                          txt('Sesi dan keamanan', 17, bold),
+                          gap(8),
+                          const Text(
+                            'Token sesi disimpan di memori. Keluar atau mengganti kata sandi akan mengakhiri sesi akun.',
+                          ),
+                          gap(16),
+                          txt('Lingkungan demo', 17, bold),
+                          gap(8),
+                          const Text(
+                            'Gunakan data fiktif saat mencoba aplikasi. Kebijakan ini menjelaskan demo lokal dan belum menjadi kebijakan layanan produksi.',
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -733,8 +786,41 @@ class _ShellState extends State<Shell> {
                     Colors.deepOrange,
                     () => info(
                       'Piposmart 1.0.0',
-                      const Text(
-                        'Aplikasi demo untuk mengelola transaksi, pembayaran, dan tenggat pesanan laundry.',
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          txt('Kelola laundry dalam satu tempat', 18, bold),
+                          gap(10),
+                          const Text(
+                            'Piposmart membantu pemilik outlet mencatat pesanan, memantau pembayaran, dan melihat perkembangan pekerjaan.',
+                          ),
+                          gap(16),
+                          const ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(
+                              Icons.receipt_long_outlined,
+                              color: red,
+                            ),
+                            title: Text('Transaksi dan nota'),
+                            subtitle: Text(
+                              'Cari, perbarui status, dan tampilkan QR nota.',
+                            ),
+                          ),
+                          const ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(Icons.insights_outlined, color: red),
+                            title: Text('Ringkasan usaha'),
+                            subtitle: Text(
+                              'Pantau pembayaran dan pesanan yang terlambat.',
+                            ),
+                          ),
+                          const ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(Icons.info_outline, color: red),
+                            title: Text('Versi 1.0.0'),
+                            subtitle: Text('Prototipe untuk penilaian teknis.'),
+                          ),
+                        ],
                       ),
                     ),
                   ),

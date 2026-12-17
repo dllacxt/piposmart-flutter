@@ -13,6 +13,7 @@ part 'dashboard.dart';
 part 'orders.dart';
 part 'editor.dart';
 part 'scanner.dart';
+part 'account.dart';
 
 const red = Color(0xffc30716),
     ink = Color(0xff211e26),

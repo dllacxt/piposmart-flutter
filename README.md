@@ -2,7 +2,7 @@
 
 Aplikasi Flutter untuk mengelola pesanan laundry. Pemilik outlet bisa membuat pesanan, memantau pembayaran, mencari nota dengan QR, dan melihat pesanan yang melewati estimasi.
 
-[Video penggunaan](docs/Showcase-Piposmart.mp4) · [OpenAPI 3](docs/openapi.json) · [ERD dan skema data](docs/database.md) · [Kontribusi AI](docs/kontribusi.md)
+[OpenAPI 3](docs/openapi.json) · [ERD dan skema data](docs/database.md) · [Kontribusi AI](docs/kontribusi.md)
 
 | Beranda | Transaksi | Status | Akun |
 | --- | --- | --- | --- |
@@ -78,7 +78,9 @@ Untuk menyajikan frontend dari proses Go yang sama, jalankan `flutter build web 
 - `backend/main.go` menangani HTTP, CORS, login bcrypt, JWT HS256 berdurasi 8 jam, dan pencabutan sesi saat logout. Token Flutter tersimpan di memori sehingga reload meminta login ulang.
 - `backend/items.go` menangani validasi, ringkasan, CRUD, pencarian, filter, dan pagination delapan transaksi per halaman. Query membatasi data berdasarkan akun pemilik.
 - `backend/db` memuat skema migrasi dan seed 20 transaksi dengan waktu relatif terhadap saat impor.
-- `docs` berisi dokumentasi API, diagram, tangkapan layar, video, dan pengungkapan penggunaan AI.
+- `docs` berisi dokumentasi API, diagram, tangkapan layar, dan pengungkapan penggunaan AI.
+
+Profil pemilik dan outlet dapat diubah di halaman Akun. Penggantian kata sandi memerlukan kata sandi lama, minimal 12 byte, dan akan mencabut seluruh sesi. API membatasi percobaan login per alamat IP pada setiap proses. Di belakang proxy, konfigurasi pembatasan harus disesuaikan pada lapisan proxy. Gunakan HTTPS dan pengelolaan rahasia yang layak sebelum digunakan di produksi.
 
 Di folder frontend jalankan `flutter analyze`, lalu `flutter test`. Di backend gunakan `go test -v ./...`. Untuk menyertakan pengujian siklus transaksi, atur `TEST_DSN` ke database uji terpisah dengan seed yang sama, lalu jalankan `go test -count=1 -v ./...`. Tes membuat dan menghapus transaksi serta mencabut sesi akun demo.
 

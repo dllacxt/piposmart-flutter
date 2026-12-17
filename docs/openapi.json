@@ -509,6 +509,84 @@
           }
         }
       }
+    },
+    "/profile": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "outlet"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  },
+                  "outlet": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 100
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "summary": "Ubah nama pemilik dan outlet",
+        "responses": {
+          "200": {
+            "description": "Profil tersimpan"
+          },
+          "422": {
+            "description": "Validasi gagal"
+          }
+        }
+      }
+    },
+    "/password": {
+      "put": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "current",
+                  "new"
+                ],
+                "properties": {
+                  "current": {
+                    "format": "password",
+                    "type": "string"
+                  },
+                  "new": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 72,
+                    "format": "password"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "summary": "Ganti kata sandi dan cabut sesi",
+        "responses": {
+          "200": {
+            "description": "Kata sandi diperbarui"
+          },
+          "422": {
+            "description": "Validasi gagal"
+          }
+        }
+      }
     }
   }
 }

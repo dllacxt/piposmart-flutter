@@ -4,6 +4,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestItemValidation(t *testing.T) {
@@ -19,6 +20,25 @@ func TestItemValidation(t *testing.T) {
 		if copy.valid() {
 			t.Errorf("accepted invalid input %+v", copy)
 		}
+	}
+}
+
+func TestLoginLimiter(t *testing.T) {
+	l := loginLimiter{entries: make(map[string]attempt)}
+	now := time.Now()
+	for i := 0; i < 10; i++ {
+		if !l.allow("127.0.0.1:1234", now) {
+			t.Fatal("blocked too early")
+		}
+	}
+	if l.allow("127.0.0.1:4321", now) {
+		t.Fatal("port change bypassed limit")
+	}
+	if !l.allow("127.0.0.2:1234", now) {
+		t.Fatal("other host blocked")
+	}
+	if !l.allow("127.0.0.1:1234", now.Add(61*time.Second)) {
+		t.Fatal("limit did not expire")
 	}
 }
 func TestAuthBoundary(t *testing.T) {

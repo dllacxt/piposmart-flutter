@@ -6,9 +6,11 @@ import (
 	"errors"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"strings"
+	"sync"
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
@@ -86,8 +88,11 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
 
 func (s server) routes() http.Handler {
 	mux := http.NewServeMux()
+	limiter := &loginLimiter{entries: make(map[string]attempt)}
 	mux.HandleFunc("POST /login", s.login)
 	mux.HandleFunc("POST /logout", s.auth(s.logout))
+	mux.HandleFunc("PUT /profile", s.auth(s.updateProfile))
+	mux.HandleFunc("PUT /password", s.auth(s.updatePassword))
 	mux.HandleFunc("GET /dashboard", s.auth(s.dashboard))
 	mux.HandleFunc("GET /items", s.auth(s.list))
 	mux.HandleFunc("POST /items", s.auth(s.item))
@@ -99,6 +104,14 @@ func (s server) routes() http.Handler {
 	}
 	origin := env("WEB_ORIGIN", "http://localhost:8080")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Frame-Options", "DENY")
+		if r.Method == "POST" && r.URL.Path == "/login" && !limiter.allow(r.RemoteAddr, time.Now()) {
+			w.Header().Set("Retry-After", "60")
+			fail(w, 429, "Terlalu banyak percobaan masuk. Coba lagi nanti.")
+			return
+		}
 		if r.Header.Get("Origin") == origin {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Vary", "Origin")
@@ -111,6 +124,41 @@ func (s server) routes() http.Handler {
 		}
 		mux.ServeHTTP(w, r)
 	})
+}
+
+type attempt struct {
+	count int
+	until time.Time
+}
+type loginLimiter struct {
+	mu      sync.Mutex
+	entries map[string]attempt
+}
+
+func (l *loginLimiter) allow(remote string, now time.Time) bool {
+	host, _, err := net.SplitHostPort(remote)
+	if err != nil {
+		host = remote
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	for key, value := range l.entries {
+		if now.After(value.until) {
+			delete(l.entries, key)
+		}
+	}
+	if len(l.entries) >= 10000 {
+		if _, ok := l.entries[host]; !ok {
+			return false
+		}
+	}
+	a := l.entries[host]
+	if a.until.IsZero() {
+		a.until = now.Add(time.Minute)
+	}
+	a.count++
+	l.entries[host] = a
+	return a.count <= 10
 }
 
 func (s server) login(w http.ResponseWriter, r *http.Request) {
@@ -130,7 +178,11 @@ func (s server) login(w http.ResponseWriter, r *http.Request) {
 		problem(w, err)
 		return
 	}
-	if err != nil || bcrypt.CompareHashAndPassword([]byte(hash), []byte(body.Password)) != nil {
+	if errors.Is(err, sql.ErrNoRows) {
+		hash = "$2b$12$jLWog8NJZMdoEekYnt2Ld.JgosKe9/6kOIlWPM6UWshInXdSuHQ8W"
+	}
+	passwordErr := bcrypt.CompareHashAndPassword([]byte(hash), []byte(body.Password))
+	if err != nil || passwordErr != nil {
 		fail(w, 401, "Email atau kata sandi salah.")
 		return
 	}

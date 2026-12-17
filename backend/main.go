@@ -1,0 +1,172 @@
+package main
+
+import (
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/golang-jwt/jwt/v5"
+	"golang.org/x/crypto/bcrypt"
+)
+
+type server struct {
+	db  *sql.DB
+	key []byte
+}
+type object map[string]any
+type session struct {
+	User    int
+	Version int
+	jwt.RegisteredClaims
+}
+
+func env(name, fallback string) string {
+	if v := os.Getenv(name); v != "" {
+		return v
+	}
+	return fallback
+}
+func main() {
+	key := []byte(os.Getenv("JWT_SECRET"))
+	if len(key) < 32 {
+		log.Fatal("JWT_SECRET minimal 32 byte")
+	}
+	db, err := sql.Open("mysql", os.Getenv("DB_DSN"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	db.SetMaxOpenConns(8)
+	if err = db.Ping(); err != nil {
+		log.Fatal(err)
+	}
+	s := server{db, key}
+	addr := env("ADDR", "127.0.0.1:8787")
+	log.Println("Piposmart", addr)
+	srv := http.Server{Addr: addr, Handler: s.routes(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second}
+	log.Fatal(srv.ListenAndServe())
+}
+
+func write(w http.ResponseWriter, code int, data any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(code)
+	if data != nil {
+		json.NewEncoder(w).Encode(data)
+	}
+}
+func fail(w http.ResponseWriter, code int, message string) { write(w, code, object{"error": message}) }
+func problem(w http.ResponseWriter, err error) bool {
+	if err == nil {
+		return false
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		fail(w, 404, "Data tidak ditemukan.")
+	} else {
+		log.Println("database:", err)
+		fail(w, 500, "Data belum bisa diakses. Silakan coba lagi.")
+	}
+	return true
+}
+func decode(w http.ResponseWriter, r *http.Request, v any) bool {
+	d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192))
+	d.DisallowUnknownFields()
+	if d.Decode(v) != nil || d.Decode(new(any)) != io.EOF {
+		fail(w, 400, "Format data tidak valid.")
+		return false
+	}
+	return true
+}
+
+func (s server) routes() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /login", s.login)
+	mux.HandleFunc("POST /logout", s.auth(s.logout))
+	mux.HandleFunc("GET /dashboard", s.auth(s.dashboard))
+	mux.HandleFunc("GET /items", s.auth(s.list))
+	mux.HandleFunc("POST /items", s.auth(s.item))
+	for _, method := range []string{"GET", "PUT", "DELETE"} {
+		mux.HandleFunc(method+" /items/{id}", s.auth(s.item))
+	}
+	if dir := os.Getenv("WEB_DIR"); dir != "" {
+		mux.Handle("GET /", http.FileServer(http.Dir(dir)))
+	}
+	origin := env("WEB_ORIGIN", "http://localhost:8080")
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Origin") == origin {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Vary", "Origin")
+		}
+		if r.Method == "OPTIONS" {
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			w.WriteHeader(204)
+			return
+		}
+		mux.ServeHTTP(w, r)
+	})
+}
+
+func (s server) login(w http.ResponseWriter, r *http.Request) {
+	var body struct{ Email, Password string }
+	if !decode(w, r, &body) {
+		return
+	}
+	email := strings.TrimSpace(strings.ToLower(body.Email))
+	if !strings.Contains(email, "@") || len(email) > 150 || len(body.Password) < 8 || len(body.Password) > 72 {
+		fail(w, 422, "Periksa email dan kata sandi.")
+		return
+	}
+	var c session
+	var hash string
+	err := s.db.QueryRowContext(r.Context(), "SELECT id,session_version,password_hash FROM users WHERE email=?", email).Scan(&c.User, &c.Version, &hash)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		problem(w, err)
+		return
+	}
+	if err != nil || bcrypt.CompareHashAndPassword([]byte(hash), []byte(body.Password)) != nil {
+		fail(w, 401, "Email atau kata sandi salah.")
+		return
+	}
+	c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(8 * time.Hour))
+	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, c).SignedString(s.key)
+	if err != nil {
+		fail(w, 500, "Gagal membuat sesi.")
+		return
+	}
+	write(w, 200, object{"token": token})
+}
+func (s server) auth(next func(http.ResponseWriter, *http.Request, int)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		raw, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+		var c session
+		_, err := jwt.ParseWithClaims(raw, &c, func(t *jwt.Token) (any, error) { return s.key, nil }, jwt.WithValidMethods([]string{"HS256"}), jwt.WithExpirationRequired())
+		if !ok || err != nil {
+			fail(w, 401, "Silakan masuk kembali.")
+			return
+		}
+		var version int
+		err = s.db.QueryRowContext(r.Context(), "SELECT session_version FROM users WHERE id=?", c.User).Scan(&version)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			problem(w, err)
+			return
+		}
+		if err != nil || version != c.Version {
+			fail(w, 401, "Sesi telah berakhir.")
+			return
+		}
+		next(w, r, c.User)
+	}
+}
+func (s server) logout(w http.ResponseWriter, r *http.Request, user int) {
+	_, err := s.db.ExecContext(r.Context(), "UPDATE users SET session_version=session_version+1 WHERE id=?", user)
+	if !problem(w, err) {
+		write(w, 204, nil)
+	}
+}

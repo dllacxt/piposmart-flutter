@@ -1,0 +1,29 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: piposmart
+      MYSQL_USER: pipo
+      MYSQL_PASSWORD: ${DB_PASSWORD:?isi DB_PASSWORD di .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - pipodata:/var/lib/mysql
+      - ./backend/db/migrations/001_init.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -upipo piposmart -e 'SELECT count(*) FROM items'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?isi JWT_SECRET di .env}
+      DB_DSN: pipo:${DB_PASSWORD}@tcp(db:3306)/piposmart?timeout=5s
+    ports:
+      - "127.0.0.1:8787:8787"
+volumes:
+  pipodata:

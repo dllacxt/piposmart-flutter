@@ -1,0 +1,11 @@
+.env
+*.exe
+*.log
+.DS_Store
+.vscode/
+.idea/
+backend/piposmart
+**/local.properties
+**/key.properties
+*.jks
+*.keystore

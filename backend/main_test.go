@@ -1,0 +1,40 @@
+package main
+
+import (
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestItemValidation(t *testing.T) {
+	i := Item{Customer: "Nina", Service: services[0], Quantity: 2, Price: 8000, Status: states[0], Due: 1800000000}
+	if !i.valid() {
+		t.Fatal("valid order rejected")
+	}
+	for _, change := range []func(*Item){
+		func(i *Item) { i.Customer = "A" }, func(i *Item) { i.Price = -1 }, func(i *Item) { i.Quantity = 0 }, func(i *Item) { i.Service = "?" }, func(i *Item) { i.Status = "?" }, func(i *Item) { i.Due = 0 },
+	} {
+		copy := i
+		change(&copy)
+		if copy.valid() {
+			t.Errorf("accepted invalid input %+v", copy)
+		}
+	}
+}
+func TestAuthBoundary(t *testing.T) {
+	s := server{key: []byte("test-key")}
+	for _, tc := range []struct {
+		method, path, body string
+		code               int
+	}{
+		{"GET", "/items", "", 401}, {"DELETE", "/items/1", "", 401}, {"POST", "/login", "{", 400}, {"POST", "/login", "{}", 422}, {"OPTIONS", "/items", "", 204},
+	} {
+		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
+		req.Header.Set("Origin", "https://untrusted.invalid")
+		w := httptest.NewRecorder()
+		s.routes().ServeHTTP(w, req)
+		if w.Code != tc.code || w.Header().Get("Access-Control-Allow-Origin") != "" {
+			t.Errorf("%s %s got %d", tc.method, tc.path, w.Code)
+		}
+	}
+}

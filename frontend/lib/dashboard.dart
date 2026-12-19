@@ -425,7 +425,7 @@ class _ShellState extends State<Shell> {
               gap(10),
               Row(
                 children: [
-                  RaisedImage(path: 'assets/outlet.webp', size: 40),
+                  RaisedImage(path: 'assets/outlet_profile.webp', size: 42),
                   gap(10),
                   Expanded(
                     child: Text(

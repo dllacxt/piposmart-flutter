@@ -107,6 +107,9 @@ func (s server) routes() http.Handler {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Frame-Options", "DENY")
+		if r.Method == http.MethodGet && (r.URL.Path == "/" || r.URL.Path == "/index.html" || r.URL.Path == "/flutter_bootstrap.js" || r.URL.Path == "/main.dart.js" || r.URL.Path == "/flutter_service_worker.js") {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
 		if r.Method == "POST" && r.URL.Path == "/login" && !limiter.allow(r.RemoteAddr, time.Now()) {
 			w.Header().Set("Retry-After", "60")
 			fail(w, 429, "Terlalu banyak percobaan masuk. Coba lagi nanti.")

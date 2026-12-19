@@ -372,6 +372,180 @@ class _ShellState extends State<Shell> {
         ),
       );
 
+  Widget profileHeader() => Container(
+    color: red,
+    padding: const EdgeInsets.fromLTRB(24, 18, 24, 46),
+    child: SafeArea(
+      bottom: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 580),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      data['name'],
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: bold,
+                        color: white,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  gap(8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xffffb934),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: txt(data['role'], 12, bold, white),
+                  ),
+                ],
+              ),
+              gap(10),
+              Row(
+                children: [
+                  art('outlet', 30),
+                  gap(9),
+                  Expanded(
+                    child: Text(
+                      data['outlet'],
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: bold,
+                        color: white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              gap(13),
+              Row(
+                children: [
+                  Expanded(
+                    child: Material(
+                      color: white,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => info(
+                          'Membership',
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              txt('0 Hari', 22, bold),
+                              gap(8),
+                              const Text(
+                                'Ini adalah data contoh pada aplikasi demo. Status membership belum terhubung ke layanan Piposmart.',
+                              ),
+                            ],
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 11,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.history_rounded,
+                                color: grey,
+                                size: 27,
+                              ),
+                              gap(7),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'Membership',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: ink,
+                                        ),
+                                      ),
+                                    ),
+                                    txt('0 Hari', 13, bold),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  gap(9),
+                  Expanded(
+                    child: Material(
+                      color: const Color(0xffa4a4a4),
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () => info(
+                          'Paket',
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              txt('Belum ada paket', 18, bold),
+                              gap(8),
+                              const Text(
+                                'Informasi ini merupakan contoh. Pilihan paket dan pembelian tidak terhubung di aplikasi demo.',
+                              ),
+                            ],
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 17,
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.point_of_sale_rounded,
+                                color: white,
+                                size: 24,
+                              ),
+                              gap(5),
+                              Expanded(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: txt('NO PACKAGE YET', 12, bold, white),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
   void showLink(String title, String explanation, String link) => info(
     title,
     Column(
@@ -897,7 +1071,7 @@ class _ShellState extends State<Shell> {
     ),
   ];
   List<Widget> account() => [
-    header(profile: true),
+    profileHeader(),
     Transform.translate(
       offset: const Offset(0, -20),
       child: Padding(

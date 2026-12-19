@@ -667,11 +667,11 @@ class _ShellState extends State<Shell> {
               alignment: Alignment.center,
               children: [
                 const SizedBox(
-                  width: 54,
-                  height: 54,
+                  width: 56,
+                  height: 56,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color(0xfffff1ed),
+                      color: Color(0xfffce8e4),
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -705,8 +705,8 @@ class _ShellState extends State<Shell> {
                   )
                 else
                   Positioned(
-                    top: -2,
-                    child: RaisedImage(path: 'assets/$icon.webp', size: 59),
+                    top: -3,
+                    child: RaisedImage(path: 'assets/$icon.webp', size: 54),
                   ),
               ],
             ),

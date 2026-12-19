@@ -291,10 +291,20 @@ class _ShellState extends State<Shell> {
               ),
               if (!profile)
                 IconButton(
-                  tooltip: 'Pesanan terlambat',
-                  onPressed: () => orders(group: 'late'),
+                  tooltip: 'Notifikasi',
+                  onPressed: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            NotificationsPage(api, (id) => detail(id)),
+                      ),
+                    );
+                    if (mounted) load();
+                  },
                   icon: Badge(
-                    label: Text('${data['late']}'),
+                    isLabelVisible: data['late'] > 0,
+                    label: Text(data['late'] > 99 ? '99+' : '${data['late']}'),
                     backgroundColor: const Color(0xffffcc4c),
                     textColor: ink,
                     child: const Icon(
@@ -415,8 +425,8 @@ class _ShellState extends State<Shell> {
               gap(10),
               Row(
                 children: [
-                  art('outlet', 30),
-                  gap(9),
+                  RaisedImage(path: 'assets/outlet.webp', size: 40),
+                  gap(10),
                   Expanded(
                     child: Text(
                       data['outlet'],

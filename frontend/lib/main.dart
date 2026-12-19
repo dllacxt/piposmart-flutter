@@ -17,6 +17,7 @@ part 'scanner.dart';
 part 'account.dart';
 part 'operations.dart';
 part 'extra_pages.dart';
+part 'notifications.dart';
 
 const red = Color(0xffc30716),
     ink = Color(0xff211e26),

@@ -1,5 +1,5 @@
 INSERT INTO users(id,email,password_hash,name,outlet) VALUES
-(1,'owner@example.com','$2b$12$jLWog8NJZMdoEekYnt2Ld.JgosKe9/6kOIlWPM6UWshInXdSuHQ8W','Mario Wicaksono','Mewing Laundry');
+(1,'owner@example.com','$2b$12$jLWog8NJZMdoEekYnt2Ld.JgosKe9/6kOIlWPM6UWshInXdSuHQ8W','Fadillah Rezki','Mewing Laundry');
 
 INSERT INTO items(owner_id,customer,service,quantity,price,status,paid,created,due) VALUES
 (1,'Bunda Ama','Cuci setrika',5,10000,'Diterima',1,UNIX_TIMESTAMP()-12600,UNIX_TIMESTAMP()+86400-0),

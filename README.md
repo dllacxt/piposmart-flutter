@@ -2,11 +2,15 @@
 
 Aplikasi Flutter untuk mengelola pesanan laundry. Pemilik outlet bisa membuat pesanan, memantau pembayaran, mencari nota dengan QR, dan melihat pesanan yang melewati estimasi.
 
+Tangkapan layar menggunakan data contoh untuk menampilkan antarmuka tanpa membagikan data operasional.
+
 [OpenAPI 3](docs/openapi.json) · [ERD dan skema data](docs/database.md) · [Kontribusi AI](docs/kontribusi.md)
 
 | Beranda | Transaksi | Status | Akun |
 | --- | --- | --- | --- |
 | ![Beranda](docs/screens/home.png) | ![Transaksi](docs/screens/orders.png) | ![Status](docs/screens/status.png) | ![Akun](docs/screens/account.png) |
+
+Halaman [notifikasi pesanan](docs/screens/notifications.png) menampilkan pesanan yang melewati estimasi berdasarkan data transaksi outlet.
 
 ## Mencoba aplikasi
 
@@ -19,6 +23,7 @@ Pilih **Coba akun demo** atau masuk dengan `owner@example.com` dan `PipoDemo!26`
 5. Buka Status untuk melihat pesanan selesai, terlambat, dan yang masih harus diselesaikan. Buka Scan untuk membaca QR nota dari perangkat lain atau masukkan `TR/00001`.
 6. Pilih Akun lalu **Keluar** untuk mencabut sesi.
 7. Pilih Karyawan atau Pengeluaran untuk menambah, mengubah, atau menghapus data. Pilih Layanan atau Pelanggan untuk melihat ringkasan dari transaksi dan membuka daftar transaksi terkait.
+8. Ketuk ikon lonceng di Beranda untuk membuka notifikasi pesanan yang melewati estimasi dan melihat detailnya.
 
 ## Menjalankan dengan Docker Compose
 

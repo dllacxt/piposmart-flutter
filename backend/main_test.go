@@ -48,6 +48,7 @@ func TestAuthBoundary(t *testing.T) {
 		code               int
 	}{
 		{"GET", "/items", "", 401}, {"DELETE", "/items/1", "", 401}, {"POST", "/login", "{", 400}, {"POST", "/login", "{}", 422}, {"OPTIONS", "/items", "", 204},
+		{"GET", "/customers", "", 401}, {"GET", "/services", "", 401}, {"POST", "/employees", "{}", 401}, {"GET", "/expenses", "", 401},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
 		req.Header.Set("Origin", "https://untrusted.invalid")

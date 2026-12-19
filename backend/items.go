@@ -168,5 +168,9 @@ func (s server) dashboard(w http.ResponseWriter, r *http.Request, user int) {
 	if problem(w, err) {
 		return
 	}
-	write(w, 200, object{"name": name, "outlet": outlet, "email": email, "role": role, "total": total, "customers": customers, "late": late, "open": total - counts[3] - late, "revenue": revenue, "paid": paid, "counts": counts, "states": states, "services": services})
+	var expenses int64
+	if problem(w, s.db.QueryRowContext(r.Context(), "SELECT COALESCE(SUM(amount),0) FROM expenses WHERE owner_id=?", user).Scan(&expenses)) {
+		return
+	}
+	write(w, 200, object{"name": name, "outlet": outlet, "email": email, "role": role, "total": total, "customers": customers, "late": late, "open": total - counts[3] - late, "revenue": revenue, "paid": paid, "expenses": expenses, "counts": counts, "states": states, "services": services})
 }

@@ -119,6 +119,17 @@ class _ShellState extends State<Shell> {
     if (mounted && name != null) orders(query: name.trim());
   }
 
+  Future<void> openOperations(String kind) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            OperationsPage(api, kind, (term) => orders(query: term)),
+      ),
+    );
+    if (mounted) load();
+  }
+
   void info(String title, Widget content) => showModalBottomSheet(
     context: context,
     showDragHandle: true,
@@ -326,9 +337,9 @@ class _ShellState extends State<Shell> {
                     headerAction(
                       Icons.account_balance_wallet_outlined,
                       'Top Up',
-                      () => unavailable(
-                        'Top Up',
-                        'Pengisian saldo belum tersedia dalam demo ini.',
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const TopUpPage()),
                       ),
                     ),
                   ],
@@ -357,18 +368,25 @@ class _ShellState extends State<Shell> {
         ),
       );
 
-  void unavailable(String title, String description) => info(
+  void showLink(String title, String explanation, String link) => info(
     title,
     Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        txt(description, 15),
-        gap(12),
-        txt(
-          'Fitur ini belum terhubung dalam versi penilaian.',
-          13,
-          medium,
-          grey,
+        txt(explanation, 15),
+        gap(14),
+        SelectableText(link),
+        gap(16),
+        FilledButton.icon(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: link));
+            if (mounted) {
+              Navigator.pop(context);
+              toast(context, 'Tautan disalin');
+            }
+          },
+          icon: const Icon(Icons.copy_outlined),
+          label: const Text('Salin Tautan'),
         ),
       ],
     ),
@@ -448,59 +466,43 @@ class _ShellState extends State<Shell> {
                       shortcut(
                         'service',
                         'Layanan',
-                        () => info(
-                          'Layanan',
-                          Column(
-                            children: [
-                              for (String name in data['services'])
-                                ListTile(
-                                  title: Text(name),
-                                  trailing: const Icon(Icons.chevron_right),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    orders(query: name);
-                                  },
-                                ),
-                            ],
-                          ),
-                        ),
+                        () => openOperations('services'),
                       ),
-                      shortcut('customer', 'Pelanggan', findCustomer),
+                      shortcut(
+                        'customer',
+                        'Pelanggan',
+                        () => openOperations('customers'),
+                      ),
                       shortcut(
                         'team',
                         'Karyawan',
-                        () => unavailable(
-                          'Karyawan',
-                          'Kelola data karyawan dan perannya di outlet.',
-                        ),
+                        () => openOperations('employees'),
                       ),
                     ],
                   ),
                   gap(18),
                   Row(
                     children: [
-                      shortcut(
-                        'outlet',
-                        'Tambah Outlet',
-                        () => unavailable(
-                          'Tambah Outlet',
-                          'Akun demo saat ini mendukung satu outlet. Nama outlet dapat diubah melalui Profil Saya.',
-                        ),
-                      ),
+                      shortcut('outlet', 'Tambah Outlet', () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AccountPage(api, data, widget.exit),
+                          ),
+                        );
+                        if (mounted) load();
+                      }),
                       shortcut(
                         'expense',
                         'Pengeluaran',
-                        () => unavailable(
-                          'Pengeluaran',
-                          'Pencatatan pengeluaran belum tersedia. Ringkasan keuangan saat ini berasal dari transaksi dan pembayaran.',
-                        ),
+                        () => openOperations('expenses'),
                       ),
                       shortcut(
                         'report',
                         'Laporan Usaha',
                         () => info('Laporan usaha', metrics(finance: true)),
                       ),
-                      shortcut('list', 'Lihat Semua', allMenus),
+                      shortcut('all', 'Lihat Semua', allMenus),
                     ],
                   ),
                 ],
@@ -511,9 +513,11 @@ class _ShellState extends State<Shell> {
             Align(
               alignment: Alignment.centerRight,
               child: OutlinedButton.icon(
-                onPressed: () => unavailable(
-                  'Promo',
-                  'Belum ada promo yang tersedia untuk outlet ini.',
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => PromoPage(() => openOperations('services')),
+                  ),
                 ),
                 icon: art('promo', 24),
                 label: const Text('Lihat Promo'),
@@ -586,7 +590,34 @@ class _ShellState extends State<Shell> {
           subtitle: const Text('Cari transaksi berdasarkan nama'),
           onTap: () {
             Navigator.pop(context);
-            findCustomer();
+            openOperations('customers');
+          },
+        ),
+        ListTile(
+          leading: art('service', 36),
+          title: const Text('Layanan'),
+          subtitle: const Text('Daftar layanan dan transaksi'),
+          onTap: () {
+            Navigator.pop(context);
+            openOperations('services');
+          },
+        ),
+        ListTile(
+          leading: art('team', 36),
+          title: const Text('Karyawan'),
+          subtitle: const Text('Kelola anggota outlet'),
+          onTap: () {
+            Navigator.pop(context);
+            openOperations('employees');
+          },
+        ),
+        ListTile(
+          leading: art('expense', 36),
+          title: const Text('Pengeluaran'),
+          subtitle: const Text('Catat biaya operasional'),
+          onTap: () {
+            Navigator.pop(context);
+            openOperations('expenses');
           },
         ),
         ListTile(
@@ -631,8 +662,39 @@ class _ShellState extends State<Shell> {
             decoration: const BoxDecoration(
               color: Color(0xfffff1ed),
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x2a9f3d2c),
+                  blurRadius: 6,
+                  offset: Offset(0, 4),
+                ),
+                BoxShadow(
+                  color: Colors.white,
+                  blurRadius: 2,
+                  offset: Offset(0, -2),
+                ),
+              ],
             ),
-            child: art(icon, 46),
+            child: icon == 'all'
+                ? Padding(
+                    padding: const EdgeInsets.all(7),
+                    child: GridView.count(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 5,
+                      mainAxisSpacing: 5,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: List.generate(
+                        4,
+                        (_) => const DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Color(0xff55535a),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                : art(icon, 46),
           ),
           gap(7),
           SizedBox(
@@ -660,21 +722,25 @@ class _ShellState extends State<Shell> {
     final cash = finance || summary == 0;
     final values = cash
         ? [
-            money(data['paid']),
+            money(data['paid'] - data['expenses']),
             money(data['revenue']),
-            money(data['revenue'] - data['paid']),
-            '${data['total']}',
+            money(data['expenses']),
+            money(data['paid']),
           ]
         : List<String>.generate(4, (i) => '${data['counts'][i]}');
     final labels = cash
-        ? ['Sudah dibayar', 'Penjualan', 'Piutang', 'Transaksi']
+        ? ['Penerimaan Bersih', 'Penjualan', 'Pengeluaran', 'Sudah Dibayar']
         : states;
     Widget tile(int i) => Expanded(
       child: InkWell(
         onTap: () {
           if (finance) Navigator.pop(context);
           if (cash) {
-            orders(group: ['paid', '', 'unpaid', ''][i]);
+            if (i == 2) {
+              openOperations('expenses');
+            } else {
+              orders(group: ['paid', '', '', 'paid'][i]);
+            }
           } else {
             orders(state: states[i]);
           }
@@ -692,7 +758,7 @@ class _ShellState extends State<Shell> {
           ),
           child: Row(
             children: [
-              art(['income', 'sales', 'debt', 'orders'][i], 32),
+              art(['income', 'sales', 'expense', 'orders'][i], 32),
               gap(7),
               Expanded(
                 child: Column(
@@ -856,18 +922,21 @@ class _ShellState extends State<Shell> {
                     Icons.print_outlined,
                     'Printer & Nota',
                     Colors.teal,
-                    () => unavailable(
-                      'Printer & Nota',
-                      'Detail transaksi sudah menyediakan nota dan QR. Pengaturan printer fisik belum tersedia.',
+                    () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => ReceiptSettingsPage(() => orders()),
+                      ),
                     ),
                   ),
                   option(
                     Icons.star_border_rounded,
                     'Berikan Ulasan PlayStore',
                     Colors.pink,
-                    () => unavailable(
+                    () => showLink(
                       'Ulasan PlayStore',
-                      'Aplikasi demo ini belum diterbitkan di Play Store.',
+                      'Tautan berikut menuju halaman aplikasi Piposmart resmi di Play Store. Demo penilaian ini bukan aplikasi yang diterbitkan tersebut.',
+                      'https://play.google.com/store/apps/details?id=com.piposmart.app',
                     ),
                   ),
                   option(
@@ -1025,9 +1094,10 @@ class _ShellState extends State<Shell> {
                     Icons.share_outlined,
                     'Bagikan Aplikasi',
                     Colors.blue,
-                    () => unavailable(
+                    () => showLink(
                       'Bagikan Aplikasi',
-                      'Tautan publik aplikasi belum tersedia. Repository penilaian bersifat privat.',
+                      'Salin tautan situs resmi Piposmart. Repository proyek penilaian tetap bersifat privat.',
+                      'https://www.piposmart.com/',
                     ),
                   ),
                 ],

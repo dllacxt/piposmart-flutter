@@ -94,6 +94,16 @@ func (s server) routes() http.Handler {
 	mux.HandleFunc("PUT /profile", s.auth(s.updateProfile))
 	mux.HandleFunc("PUT /password", s.auth(s.updatePassword))
 	mux.HandleFunc("GET /dashboard", s.auth(s.dashboard))
+	mux.HandleFunc("GET /customers", s.auth(s.customers))
+	mux.HandleFunc("GET /services", s.auth(s.services))
+	for _, method := range []string{"GET", "POST"} {
+		mux.HandleFunc(method+" /employees", s.auth(s.employees))
+		mux.HandleFunc(method+" /expenses", s.auth(s.expenses))
+	}
+	for _, method := range []string{"PUT", "DELETE"} {
+		mux.HandleFunc(method+" /employees/{id}", s.auth(s.employees))
+		mux.HandleFunc(method+" /expenses/{id}", s.auth(s.expenses))
+	}
 	mux.HandleFunc("GET /items", s.auth(s.list))
 	mux.HandleFunc("POST /items", s.auth(s.item))
 	for _, method := range []string{"GET", "PUT", "DELETE"} {

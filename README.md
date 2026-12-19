@@ -12,12 +12,13 @@ Aplikasi Flutter untuk mengelola pesanan laundry. Pemilik outlet bisa membuat pe
 
 Pilih **Coba akun demo** atau masuk dengan `owner@example.com` dan `PipoDemo!26`. Gunakan data fiktif. Akun ini disediakan khusus untuk penilaian. Jangan gunakan konfigurasi demo di produksi.
 
-1. Di Beranda, periksa tab Keuangan, Ringkasan, dan Outlet.
+1. Di Beranda, periksa tab Keuangan, Ringkasan, dan Outlet. Penerimaan bersih dihitung dari transaksi yang sudah lunas dikurangi pengeluaran yang tercatat.
 2. Tekan **+ Pesanan**, isi nama, pilih layanan, tentukan jumlah, harga, tanggal, dan status pembayaran. Simpan.
 3. Pada Transaksi, cari nama atau nomor nota, gunakan filter pembayaran atau status proses. Urutkan berdasarkan waktu pembuatan atau estimasi. Navigasi halaman tersedia di bagian bawah daftar.
 4. Tekan **Lihat Detail** untuk melihat QR, mengubah status, atau menghapus transaksi setelah konfirmasi.
 5. Buka Status untuk melihat pesanan selesai, terlambat, dan yang masih harus diselesaikan. Buka Scan untuk membaca QR nota dari perangkat lain atau masukkan `TR/00001`.
 6. Pilih Akun lalu **Keluar** untuk mencabut sesi.
+7. Pilih Karyawan atau Pengeluaran untuk menambah, mengubah, atau menghapus data. Pilih Layanan atau Pelanggan untuk melihat ringkasan dari transaksi dan membuka daftar transaksi terkait.
 
 ## Menjalankan dengan Docker Compose
 
@@ -29,6 +30,8 @@ docker compose up --build
 ```
 
 Buka [aplikasi lokal](http://127.0.0.1:8787). MySQL menjalankan migrasi dan seed saat volume baru diinisialisasi. Gunakan `docker compose down` untuk berhenti dan mempertahankan data. Jika port 8787 sudah dipakai demo lokal, ubah sisi kiri pemetaan port menjadi `127.0.0.1:8788:8787`, lalu gunakan port 8788 di browser.
+
+Untuk volume database yang sudah dibuat oleh versi sebelumnya, jalankan isi `backend/db/migrations/002_operational.sql` dengan akun administrator pada database `piposmart` sebelum memulai API baru. Skrip inisialisasi Docker hanya berjalan pada volume baru.
 
 ## Menjalankan dari source
 
@@ -42,6 +45,7 @@ Di klien MySQL dari root proyek, gunakan akun administrator lokal untuk menjalan
 CREATE DATABASE piposmart CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE piposmart;
 SOURCE backend/db/migrations/001_init.sql;
+SOURCE backend/db/migrations/002_operational.sql;
 SOURCE backend/db/seed.sql;
 CREATE USER 'pipo'@'localhost' IDENTIFIED BY 'GANTI_SANDI';
 GRANT SELECT, INSERT, UPDATE, DELETE ON piposmart.* TO 'pipo'@'localhost';
@@ -86,6 +90,6 @@ Di folder frontend jalankan `flutter analyze`, lalu `flutter test`. Di backend g
 
 ## Batas cakupan
 
-Fokus pengujian manual dan otomatis adalah Flutter Web dengan API Go serta MariaDB 10.4 dari XAMPP. Build APK, konfigurasi Docker dengan MySQL 8.4, dan kamera fisik belum diuji. Pemindai web memerlukan izin kamera, localhost atau HTTPS, dan akses ke pustaka pemindai web. Pencarian berdasarkan nomor tetap tersedia. Aplikasi mencatat pembayaran secara manual tanpa memproses uang. Menu karyawan, pengeluaran, tambah outlet, promo, top up, printer fisik, dan ulasan Play Store belum terhubung dan menampilkan keterangan pada aplikasi.
+Fokus pengujian manual dan otomatis adalah Flutter Web dengan API Go serta MariaDB 10.4 dari XAMPP. Build APK, konfigurasi Docker dengan MySQL 8.4, dan kamera fisik belum diuji. Pemindai web memerlukan izin kamera, localhost atau HTTPS, dan akses ke pustaka pemindai web. Pencarian berdasarkan nomor tetap tersedia. Aplikasi mencatat pembayaran secara manual tanpa memproses uang. Data karyawan dan pengeluaran dapat ditambah, diubah, dan dihapus. Layanan dan pelanggan ditampilkan berdasarkan transaksi. Menu tambah outlet mengarah ke pengaturan outlet tunggal. Top Up hanya simulasi tanpa perubahan saldo. Promo hanya contoh ide, dan printer fisik serta ulasan Play Store belum terhubung.
 
-Ilustrasi diambil dari paket aset tes. Simbol P di antarmuka digambar ulang sebagai interpretasi referensi karena paket aset memuat logo merek lain. Font Roboto disertakan bersama lisensinya. Pertahankan akses terbatas sesuai izin pemilik materi.
+Ilustrasi diambil dari paket aset tes. Logo Piposmart diambil dari [situs resmi Piposmart Laundry](https://www.piposmartlaundry.com/), karena logo dalam paket aset bertuliskan merek lain. Font Roboto disertakan bersama lisensinya. Pertahankan akses terbatas sesuai izin pemilik materi.

@@ -14,6 +14,8 @@ part 'orders.dart';
 part 'editor.dart';
 part 'scanner.dart';
 part 'account.dart';
+part 'operations.dart';
+part 'extra_pages.dart';
 
 const red = Color(0xffc30716),
     ink = Color(0xff211e26),
@@ -59,46 +61,27 @@ class PipoMark extends StatelessWidget {
   final Color color;
   const PipoMark({super.key, this.size = 38, this.color = red});
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => Container(
     width: size,
     height: size,
-    child: CustomPaint(painter: _PipoMarkPainter(color)),
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: .22),
+          blurRadius: 4,
+          offset: const Offset(0, 3),
+        ),
+        const BoxShadow(
+          color: Colors.white38,
+          blurRadius: 1,
+          offset: Offset(0, -1),
+        ),
+      ],
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: Image.asset('assets/piposmart-official.png', fit: BoxFit.cover),
   );
-}
-
-class _PipoMarkPainter extends CustomPainter {
-  final Color color;
-  _PipoMarkPainter(this.color);
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * .16
-      ..strokeCap = StrokeCap.round;
-    final c = Offset(size.width * .5, size.height * .49);
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: size.width * .35),
-      1.52,
-      5.75,
-      false,
-      paint,
-    );
-    canvas.drawLine(
-      Offset(size.width * .5, size.height * .88),
-      Offset(size.width * .5, size.height * .48),
-      paint,
-    );
-    canvas.drawCircle(
-      Offset(size.width * .59, size.height * .43),
-      size.width * .105,
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _PipoMarkPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 Widget art(String key, double size) => Image.asset(

@@ -43,6 +43,26 @@ func TestOrderLifecycle(t *testing.T) {
 	}
 	token = request("POST", "/login", `{"email":"owner@example.com","password":"PipoDemo!26"}`, 200)["token"].(string)
 	before := request("GET", "/dashboard", "", 200)
+	request("GET", "/services", "", 200)
+	request("GET", "/customers", "", 200)
+	request("POST", "/expenses", `{"description":"x","amount":0}`, 422)
+	expense := request("POST", "/expenses", `{"description":"Tes pengeluaran","amount":12500}`, 201)
+	expenseID, _ := json.Marshal(expense["id"])
+	expensePath := "/expenses/" + string(expenseID)
+	defer db.Exec("DELETE FROM expenses WHERE id=? AND description LIKE 'Tes pengeluaran%'", expense["id"])
+	if request("GET", "/dashboard", "", 200)["expenses"].(float64) != before["expenses"].(float64)+12500 {
+		t.Fatal("expense not counted")
+	}
+	request("PUT", expensePath, `{"description":"Tes pengeluaran diubah","amount":15000}`, 200)
+	request("GET", "/expenses", "", 200)
+	request("DELETE", expensePath, "", 204)
+	employee := request("POST", "/employees", `{"name":"Tes Karyawan","position":"Kasir","phone":""}`, 201)
+	employeeID, _ := json.Marshal(employee["id"])
+	employeePath := "/employees/" + string(employeeID)
+	defer db.Exec("DELETE FROM employees WHERE id=? AND name='Tes Karyawan'", employee["id"])
+	request("PUT", employeePath, `{"name":"Tes Karyawan","position":"Admin","phone":"08123"}`, 200)
+	request("GET", "/employees", "", 200)
+	request("DELETE", employeePath, "", 204)
 	row := `{"customer":"Test Lifecycle","service":"Setrika","price":7000,"quantity":2,"paid":true,"status":"Diterima","due":1893398400}`
 	request("POST", "/items", "{}", 422)
 	created := request("POST", "/items", row, 201)

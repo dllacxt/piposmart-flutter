@@ -237,6 +237,9 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "expenses": {
+                      "type": "integer"
                     }
                   }
                 }
@@ -584,6 +587,248 @@
           },
           "422": {
             "description": "Validasi gagal"
+          }
+        }
+      }
+    },
+    "/employees": {
+      "get": {
+        "summary": "Daftar employees",
+        "responses": {
+          "200": {
+            "description": "Daftar data"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name",
+                  "position"
+                ],
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 2,
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "maxLength": 30,
+                    "type": "string"
+                  },
+                  "position": {
+                    "minLength": 2,
+                    "maxLength": 60,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "description": "Validasi gagal"
+          },
+          "201": {
+            "description": "Data dibuat"
+          }
+        },
+        "summary": "Tambah employees"
+      }
+    },
+    "/employees/{id}": {
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "name",
+                  "position"
+                ],
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "minLength": 2,
+                    "maxLength": 100,
+                    "type": "string"
+                  },
+                  "phone": {
+                    "maxLength": 30,
+                    "type": "string"
+                  },
+                  "position": {
+                    "minLength": 2,
+                    "maxLength": 60,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah"
+          },
+          "404": {
+            "description": "Tidak ditemukan"
+          }
+        },
+        "summary": "Ubah employees"
+      },
+      "delete": {
+        "summary": "Hapus employees",
+        "responses": {
+          "204": {
+            "description": "Data dihapus"
+          },
+          "404": {
+            "description": "Tidak ditemukan"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/expenses": {
+      "get": {
+        "summary": "Daftar expenses",
+        "responses": {
+          "200": {
+            "description": "Daftar data"
+          }
+        }
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "description",
+                  "amount"
+                ],
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "maximum": 100000000,
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "description": {
+                    "minLength": 2,
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "422": {
+            "description": "Validasi gagal"
+          },
+          "201": {
+            "description": "Data dibuat"
+          }
+        },
+        "summary": "Tambah expenses"
+      }
+    },
+    "/expenses/{id}": {
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "required": [
+                  "description",
+                  "amount"
+                ],
+                "type": "object",
+                "properties": {
+                  "amount": {
+                    "maximum": 100000000,
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "description": {
+                    "minLength": 2,
+                    "maxLength": 100,
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Data diubah"
+          },
+          "404": {
+            "description": "Tidak ditemukan"
+          }
+        },
+        "summary": "Ubah expenses"
+      },
+      "delete": {
+        "summary": "Hapus expenses",
+        "responses": {
+          "204": {
+            "description": "Data dihapus"
+          },
+          "404": {
+            "description": "Tidak ditemukan"
+          }
+        }
+      },
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ]
+    },
+    "/customers": {
+      "get": {
+        "summary": "Pelanggan berdasarkan transaksi",
+        "responses": {
+          "200": {
+            "description": "Daftar pelanggan"
+          }
+        }
+      }
+    },
+    "/services": {
+      "get": {
+        "summary": "Ringkasan transaksi per layanan",
+        "responses": {
+          "200": {
+            "description": "Daftar layanan"
           }
         }
       }

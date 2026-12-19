@@ -62,7 +62,7 @@ class _LoginState extends State<Login> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const PipoMark(size: 32, color: white),
+                      const PipoMark(size: 26, color: white),
                       gap(7),
                       txt('Piposmart', 26, bold, white),
                     ],

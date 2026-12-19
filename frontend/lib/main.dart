@@ -96,13 +96,17 @@ class RaisedImage extends StatelessWidget {
         children: [
           Positioned(
             left: 0,
-            top: 2.5,
+            top: 2,
             child: ImageFiltered(
-              imageFilter: ImageFilter.blur(sigmaX: 1.7, sigmaY: 1.7),
-              child: picture(const Color(0x66000000)),
+              imageFilter: ImageFilter.blur(sigmaX: 1.5, sigmaY: 1.5),
+              child: picture(const Color(0x55000000)),
             ),
           ),
-          Positioned(left: 0, top: 1, child: picture(const Color(0x55000000))),
+          Positioned(
+            left: 0,
+            top: 0.8,
+            child: picture(const Color(0x33000000)),
+          ),
           picture(color),
         ],
       ),

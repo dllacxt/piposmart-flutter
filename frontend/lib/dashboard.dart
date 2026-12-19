@@ -183,7 +183,7 @@ class _ShellState extends State<Shell> {
                         SizedBox(
                           height: 40,
                           child: Center(
-                            child: PipoMark(size: 30, color: color),
+                            child: PipoMark(size: 23, color: color),
                           ),
                         )
                       else
@@ -198,7 +198,7 @@ class _ShellState extends State<Shell> {
                                       ? 'nav_status'
                                       : 'nav_profile'}.webp',
                               size: 29,
-                              color: i == 1 ? null : color,
+                              color: color,
                             ),
                           ),
                         ),
@@ -277,7 +277,7 @@ class _ShellState extends State<Shell> {
               const CircleAvatar(
                 radius: 23,
                 backgroundColor: white,
-                child: PipoMark(size: 32),
+                child: PipoMark(size: 24),
               ),
               gap(12),
               Expanded(
@@ -662,9 +662,24 @@ class _ShellState extends State<Shell> {
           SizedBox(
             width: 58,
             height: 58,
-            child: icon == 'all'
-                ? Padding(
-                    padding: const EdgeInsets.all(12),
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.center,
+              children: [
+                const SizedBox(
+                  width: 54,
+                  height: 54,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(0xfffff1ed),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                if (icon == 'all')
+                  SizedBox(
+                    width: 31,
+                    height: 31,
                     child: GridView.count(
                       crossAxisCount: 2,
                       crossAxisSpacing: 5,
@@ -688,9 +703,13 @@ class _ShellState extends State<Shell> {
                       ),
                     ),
                   )
-                : Center(
-                    child: RaisedImage(path: 'assets/$icon.webp', size: 52),
+                else
+                  Positioned(
+                    top: -2,
+                    child: RaisedImage(path: 'assets/$icon.webp', size: 59),
                   ),
+              ],
+            ),
           ),
           gap(7),
           SizedBox(

@@ -86,6 +86,6 @@ Di folder frontend jalankan `flutter analyze`, lalu `flutter test`. Di backend g
 
 ## Batas cakupan
 
-Fokus pengujian manual dan otomatis adalah Flutter Web dengan API Go serta MariaDB 10.4 dari XAMPP. Build APK, konfigurasi Docker dengan MySQL 8.4, dan kamera fisik belum diuji. Pemindai web memerlukan izin kamera, localhost atau HTTPS, dan akses ke pustaka pemindai web. Pencarian berdasarkan nomor tetap tersedia. Aplikasi mencatat pembayaran secara manual tanpa memproses uang. Fitur eksternal seperti penerbitan di Play Store, top up, dan printer fisik tidak disertakan.
+Fokus pengujian manual dan otomatis adalah Flutter Web dengan API Go serta MariaDB 10.4 dari XAMPP. Build APK, konfigurasi Docker dengan MySQL 8.4, dan kamera fisik belum diuji. Pemindai web memerlukan izin kamera, localhost atau HTTPS, dan akses ke pustaka pemindai web. Pencarian berdasarkan nomor tetap tersedia. Aplikasi mencatat pembayaran secara manual tanpa memproses uang. Menu karyawan, pengeluaran, tambah outlet, promo, top up, printer fisik, dan ulasan Play Store belum terhubung dan menampilkan keterangan pada aplikasi.
 
-Ilustrasi diambil dari paket aset tes. Font Roboto disertakan bersama lisensinya. Pertahankan akses terbatas sesuai izin pemilik materi.
+Ilustrasi diambil dari paket aset tes. Simbol P di antarmuka digambar ulang sebagai interpretasi referensi karena paket aset memuat logo merek lain. Font Roboto disertakan bersama lisensinya. Pertahankan akses terbatas sesuai izin pemilik materi.

@@ -53,6 +53,54 @@ Text txt(
 );
 const bold = FontWeight.w700, medium = FontWeight.w500;
 Widget gap(double h) => SizedBox(height: h, width: h);
+
+class PipoMark extends StatelessWidget {
+  final double size;
+  final Color color;
+  const PipoMark({super.key, this.size = 38, this.color = red});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size,
+    height: size,
+    child: CustomPaint(painter: _PipoMarkPainter(color)),
+  );
+}
+
+class _PipoMarkPainter extends CustomPainter {
+  final Color color;
+  _PipoMarkPainter(this.color);
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * .16
+      ..strokeCap = StrokeCap.round;
+    final c = Offset(size.width * .5, size.height * .49);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: size.width * .35),
+      1.52,
+      5.75,
+      false,
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width * .5, size.height * .88),
+      Offset(size.width * .5, size.height * .48),
+      paint,
+    );
+    canvas.drawCircle(
+      Offset(size.width * .59, size.height * .43),
+      size.width * .105,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _PipoMarkPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
 Widget art(String key, double size) => Image.asset(
   'assets/$key.${['laundry', 'machine'].contains(key) ? 'png' : 'webp'}',
   width: size,

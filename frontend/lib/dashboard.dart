@@ -145,13 +145,6 @@ class _ShellState extends State<Shell> {
     ),
   );
   Widget nav() {
-    const icons = [
-      Icons.home_rounded,
-      Icons.shopping_basket_rounded,
-      Icons.qr_code_scanner_rounded,
-      Icons.access_time_filled_rounded,
-      Icons.person_rounded,
-    ];
     const labels = ['Beranda', 'Transaksi', 'Scan', 'Status', 'Akun'];
     return Material(
       color: white,
@@ -177,6 +170,13 @@ class _ShellState extends State<Shell> {
                             Icons.qr_code_scanner,
                             color: white,
                             size: 25,
+                            shadows: [
+                              Shadow(
+                                color: Color(0x99000000),
+                                blurRadius: 3,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                           ),
                         )
                       else if (i == 0)
@@ -189,14 +189,18 @@ class _ShellState extends State<Shell> {
                       else
                         SizedBox(
                           height: 40,
-                          child: i == 3 || i == 4
-                              ? Image.asset(
-                                  'assets/${i == 3 ? 'nav_status' : 'nav_profile'}.webp',
-                                  width: 27,
-                                  height: 27,
-                                  color: color,
-                                )
-                              : Icon(icons[i], size: 27, color: color),
+                          child: Center(
+                            child: RaisedImage(
+                              path:
+                                  'assets/${i == 1
+                                      ? 'basket'
+                                      : i == 3
+                                      ? 'nav_status'
+                                      : 'nav_profile'}.webp',
+                              size: 29,
+                              color: i == 1 ? null : color,
+                            ),
+                          ),
                         ),
                       FittedBox(
                         child: txt(
@@ -655,29 +659,12 @@ class _ShellState extends State<Shell> {
       onTap: action,
       child: Column(
         children: [
-          Container(
+          SizedBox(
             width: 58,
             height: 58,
-            padding: const EdgeInsets.all(6),
-            decoration: const BoxDecoration(
-              color: Color(0xfffff1ed),
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0x2a9f3d2c),
-                  blurRadius: 6,
-                  offset: Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: Colors.white,
-                  blurRadius: 2,
-                  offset: Offset(0, -2),
-                ),
-              ],
-            ),
             child: icon == 'all'
                 ? Padding(
-                    padding: const EdgeInsets.all(7),
+                    padding: const EdgeInsets.all(12),
                     child: GridView.count(
                       crossAxisCount: 2,
                       crossAxisSpacing: 5,
@@ -689,12 +676,21 @@ class _ShellState extends State<Shell> {
                           decoration: BoxDecoration(
                             color: Color(0xff55535a),
                             shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x77000000),
+                                blurRadius: 3,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
                   )
-                : art(icon, 46),
+                : Center(
+                    child: RaisedImage(path: 'assets/$icon.webp', size: 52),
+                  ),
           ),
           gap(7),
           SizedBox(

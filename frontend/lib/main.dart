@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -61,27 +62,52 @@ class PipoMark extends StatelessWidget {
   final Color color;
   const PipoMark({super.key, this.size = 38, this.color = red});
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: .22),
-          blurRadius: 4,
-          offset: const Offset(0, 3),
-        ),
-        const BoxShadow(
-          color: Colors.white38,
-          blurRadius: 1,
-          offset: Offset(0, -1),
-        ),
-      ],
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: Image.asset('assets/piposmart-official.png', fit: BoxFit.cover),
-  );
+  Widget build(BuildContext context) =>
+      RaisedImage(path: 'assets/piposmart-mark.png', size: size, color: color);
+}
+
+class RaisedImage extends StatelessWidget {
+  final String path;
+  final double size;
+  final Color? color;
+  const RaisedImage({
+    super.key,
+    required this.path,
+    required this.size,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget picture(Color? tint) => Image.asset(
+      path,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      color: tint,
+      excludeFromSemantics: true,
+    );
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: 0,
+            top: 2.5,
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 1.7, sigmaY: 1.7),
+              child: picture(const Color(0x66000000)),
+            ),
+          ),
+          Positioned(left: 0, top: 1, child: picture(const Color(0x55000000))),
+          picture(color),
+        ],
+      ),
+    );
+  }
 }
 
 Widget art(String key, double size) => Image.asset(

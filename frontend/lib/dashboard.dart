@@ -635,7 +635,23 @@ class _ShellState extends State<Shell> {
             child: art(icon, 46),
           ),
           gap(7),
-          FittedBox(child: txt(name, 13, medium)),
+          SizedBox(
+            height: 34,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Text(
+                name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: medium,
+                  height: 1.25,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     ),

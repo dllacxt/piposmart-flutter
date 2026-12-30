@@ -141,18 +141,6 @@ class _LoginState extends State<Login> {
                           onPressed: busy ? null : submit,
                           child: Text(busy ? 'Memeriksa…' : 'Masuk'),
                         ),
-                        gap(8),
-                        TextButton.icon(
-                          onPressed: busy
-                              ? null
-                              : () {
-                                  email.text = 'owner@example.com';
-                                  pass.text = 'PipoDemo!26';
-                                  submit();
-                                },
-                          icon: const Icon(Icons.play_circle_outline),
-                          label: const Text('Coba akun demo'),
-                        ),
                       ],
                     ),
                   ),

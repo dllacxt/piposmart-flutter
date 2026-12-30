@@ -14,7 +14,7 @@ Halaman [notifikasi pesanan](docs/screens/notifications.png) menampilkan pesanan
 
 ## Mencoba aplikasi
 
-Pilih **Coba akun demo** atau masuk dengan `owner@example.com` dan `PipoDemo!26`. Gunakan data fiktif. Akun ini disediakan khusus untuk penilaian. Jangan gunakan konfigurasi demo di produksi.
+Untuk instalasi lokal dengan seed, masuk dengan `owner@example.com` dan `PipoDemo!26`. Gunakan data fiktif. Akun ini disediakan khusus untuk penilaian. Jangan gunakan konfigurasi demo di produksi.
 
 1. Di Beranda, periksa tab Keuangan, Ringkasan, dan Outlet. Penerimaan bersih dihitung dari transaksi yang sudah lunas dikurangi pengeluaran yang tercatat.
 2. Tekan **+ Pesanan**, isi nama, pilih layanan, tentukan jumlah, harga, tanggal, dan status pembayaran. Simpan.

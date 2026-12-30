@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"embed"
 	"encoding/json"
 	"errors"
 	"io"
@@ -17,6 +18,9 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
+
+//go:embed db/migrations/*.sql
+var migrations embed.FS
 
 type server struct {
 	db  *sql.DB
@@ -47,6 +51,28 @@ func main() {
 	db.SetMaxOpenConns(8)
 	if err = db.Ping(); err != nil {
 		log.Fatal(err)
+	}
+	if os.Getenv("AUTO_MIGRATE") == "1" {
+		for _, path := range []string{"db/migrations/001_init.sql", "db/migrations/002_operational.sql"} {
+			data, err := migrations.ReadFile(path)
+			if err != nil {
+				log.Fatal(err)
+			}
+			for _, statement := range strings.Split(string(data), ";") {
+				if strings.TrimSpace(statement) != "" {
+					if _, err := db.Exec(statement); err != nil {
+						log.Fatal("migrasi database: ", err)
+					}
+				}
+			}
+		}
+	}
+	if len(os.Args) > 1 && os.Args[1] == "create-owner" {
+		if err := createOwner(db); err != nil {
+			log.Fatal(err)
+		}
+		log.Println("Akun pemilik dibuat")
+		return
 	}
 	s := server{db, key}
 	addr := env("ADDR", "127.0.0.1:8787")

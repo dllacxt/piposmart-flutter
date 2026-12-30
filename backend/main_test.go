@@ -47,7 +47,7 @@ func TestAuthBoundary(t *testing.T) {
 		method, path, body string
 		code               int
 	}{
-		{"GET", "/items", "", 401}, {"DELETE", "/items/1", "", 401}, {"POST", "/login", "{", 400}, {"POST", "/login", "{}", 422}, {"OPTIONS", "/items", "", 204},
+		{"GET", "/items", "", 401}, {"DELETE", "/items/1", "", 401}, {"POST", "/login", "{", 400}, {"POST", "/login", "{}", 422}, {"POST", "/register", "{}", 422}, {"OPTIONS", "/items", "", 204},
 		{"GET", "/customers", "", 401}, {"GET", "/services", "", 401}, {"POST", "/employees", "{}", 401}, {"GET", "/expenses", "", 401},
 	} {
 		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
@@ -56,6 +56,26 @@ func TestAuthBoundary(t *testing.T) {
 		s.routes().ServeHTTP(w, req)
 		if w.Code != tc.code || w.Header().Get("Access-Control-Allow-Origin") != "" {
 			t.Errorf("%s %s got %d", tc.method, tc.path, w.Code)
+		}
+	}
+}
+
+func TestRegistrationValidation(t *testing.T) {
+	valid := registration{Name: "Nina", Outlet: "Laundry", Email: " NINA@example.com ", Password: "a-strong-password"}
+	if !valid.valid() || valid.Email != "nina@example.com" {
+		t.Fatal("valid registration rejected or not normalized")
+	}
+	for _, change := range []func(*registration){
+		func(r *registration) { r.Name = "A" },
+		func(r *registration) { r.Outlet = " " },
+		func(r *registration) { r.Email = "invalid" },
+		func(r *registration) { r.Password = "short" },
+		func(r *registration) { r.Password = strings.Repeat("x", 73) },
+	} {
+		copy := valid
+		change(&copy)
+		if copy.valid() {
+			t.Fatal("invalid registration accepted")
 		}
 	}
 }

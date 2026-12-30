@@ -116,6 +116,7 @@ func (s server) routes() http.Handler {
 	mux := http.NewServeMux()
 	limiter := &loginLimiter{entries: make(map[string]attempt)}
 	mux.HandleFunc("POST /login", s.login)
+	mux.HandleFunc("POST /register", s.register)
 	mux.HandleFunc("POST /logout", s.auth(s.logout))
 	mux.HandleFunc("PUT /profile", s.auth(s.updateProfile))
 	mux.HandleFunc("PUT /password", s.auth(s.updatePassword))
@@ -146,9 +147,9 @@ func (s server) routes() http.Handler {
 		if r.Method == http.MethodGet && (r.URL.Path == "/" || r.URL.Path == "/index.html" || r.URL.Path == "/flutter_bootstrap.js" || r.URL.Path == "/main.dart.js" || r.URL.Path == "/flutter_service_worker.js") {
 			w.Header().Set("Cache-Control", "no-cache")
 		}
-		if r.Method == "POST" && r.URL.Path == "/login" && !limiter.allow(r.RemoteAddr, time.Now()) {
+		if r.Method == "POST" && (r.URL.Path == "/login" || r.URL.Path == "/register") && !limiter.allow(r.RemoteAddr, time.Now()) {
 			w.Header().Set("Retry-After", "60")
-			fail(w, 429, "Terlalu banyak percobaan masuk. Coba lagi nanti.")
+			fail(w, 429, "Terlalu banyak percobaan. Coba lagi nanti.")
 			return
 		}
 		if r.Header.Get("Origin") == origin {

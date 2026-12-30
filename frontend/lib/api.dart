@@ -72,6 +72,24 @@ class Api {
     token = data['token'];
   }
 
+  Future<void> register(
+    String name,
+    String outlet,
+    String email,
+    String password,
+  ) async {
+    await call(
+      '/register',
+      method: 'POST',
+      body: {
+        'name': name.trim(),
+        'outlet': outlet.trim(),
+        'email': email.trim(),
+        'password': password,
+      },
+    );
+  }
+
   Future<void> logout() async {
     try {
       await call('/logout', method: 'POST');

@@ -11,12 +11,17 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   final form = GlobalKey<FormState>();
   final email = TextEditingController(), pass = TextEditingController();
-  bool busy = false, hidden = true;
+  final name = TextEditingController(), outlet = TextEditingController();
+  final confirmation = TextEditingController();
+  bool busy = false, hidden = true, registering = false;
   String? error;
   @override
   void dispose() {
     email.dispose();
     pass.dispose();
+    name.dispose();
+    outlet.dispose();
+    confirmation.dispose();
     super.dispose();
   }
 
@@ -28,6 +33,14 @@ class _LoginState extends State<Login> {
       error = null;
     });
     try {
+      if (registering) {
+        await widget.api.register(
+          name.text,
+          outlet.text,
+          email.text,
+          pass.text,
+        );
+      }
       await widget.api.login(email.text, pass.text);
       if (mounted) widget.done();
     } catch (e) {
@@ -85,15 +98,51 @@ class _LoginState extends State<Login> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        txt('Selamat datang', 25, bold),
+                        txt(
+                          registering ? 'Buat akun' : 'Selamat datang',
+                          25,
+                          bold,
+                        ),
                         gap(5),
                         txt(
-                          'Masuk untuk mengelola pesanan laundry.',
+                          registering
+                              ? 'Daftar untuk mulai mengelola laundry.'
+                              : 'Masuk untuk mengelola pesanan laundry.',
                           14,
                           medium,
                           grey,
                         ),
                         gap(25),
+                        if (registering) ...[
+                          TextFormField(
+                            controller: name,
+                            textInputAction: TextInputAction.next,
+                            decoration: const InputDecoration(
+                              labelText: 'Nama',
+                              prefixIcon: Icon(Icons.person_outline),
+                            ),
+                            validator: (v) =>
+                                v!.trim().runes.length < 2 ||
+                                    v.trim().runes.length > 100
+                                ? 'Nama harus 2–100 karakter.'
+                                : null,
+                          ),
+                          gap(16),
+                          TextFormField(
+                            controller: outlet,
+                            textInputAction: TextInputAction.next,
+                            decoration: const InputDecoration(
+                              labelText: 'Nama outlet',
+                              prefixIcon: Icon(Icons.store_outlined),
+                            ),
+                            validator: (v) =>
+                                v!.trim().runes.length < 2 ||
+                                    v.trim().runes.length > 100
+                                ? 'Nama outlet harus 2–100 karakter.'
+                                : null,
+                          ),
+                          gap(16),
+                        ],
                         TextFormField(
                           controller: email,
                           keyboardType: TextInputType.emailAddress,
@@ -112,7 +161,9 @@ class _LoginState extends State<Login> {
                         TextFormField(
                           controller: pass,
                           obscureText: hidden,
-                          onFieldSubmitted: (_) => submit(),
+                          onFieldSubmitted: (_) {
+                            if (!registering) submit();
+                          },
                           decoration: InputDecoration(
                             labelText: 'Kata sandi',
                             prefixIcon: const Icon(Icons.lock_outline),
@@ -128,10 +179,31 @@ class _LoginState extends State<Login> {
                               ),
                             ),
                           ),
-                          validator: (v) => v!.length < 8
-                              ? 'Gunakan minimal 8 karakter.'
-                              : null,
+                          validator: (v) {
+                            if (!registering && v!.length < 8)
+                              return 'Gunakan minimal 8 karakter.';
+                            if (registering &&
+                                (utf8.encode(v!).length < 12 ||
+                                    utf8.encode(v).length > 72))
+                              return 'Gunakan kata sandi 12–72 byte.';
+                            return null;
+                          },
                         ),
+                        if (registering) ...[
+                          gap(16),
+                          TextFormField(
+                            controller: confirmation,
+                            obscureText: hidden,
+                            onFieldSubmitted: (_) => submit(),
+                            decoration: const InputDecoration(
+                              labelText: 'Ulangi kata sandi',
+                              prefixIcon: Icon(Icons.lock_outline),
+                            ),
+                            validator: (v) => v != pass.text
+                                ? 'Kata sandi belum sama.'
+                                : null,
+                          ),
+                        ],
                         if (error != null) ...[
                           gap(14),
                           txt(error!, 14, medium, red),
@@ -139,7 +211,29 @@ class _LoginState extends State<Login> {
                         gap(22),
                         FilledButton(
                           onPressed: busy ? null : submit,
-                          child: Text(busy ? 'Memeriksa…' : 'Masuk'),
+                          child: Text(
+                            busy
+                                ? 'Memeriksa…'
+                                : registering
+                                ? 'Daftar'
+                                : 'Masuk',
+                          ),
+                        ),
+                        gap(8),
+                        TextButton(
+                          onPressed: busy
+                              ? null
+                              : () => setState(() {
+                                  registering = !registering;
+                                  error = null;
+                                  confirmation.clear();
+                                  form.currentState?.reset();
+                                }),
+                          child: Text(
+                            registering
+                                ? 'Sudah punya akun? Masuk'
+                                : 'Belum punya akun? Daftar',
+                          ),
                         ),
                       ],
                     ),

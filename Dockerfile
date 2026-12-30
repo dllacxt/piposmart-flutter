@@ -1,4 +1,8 @@
-FROM ghcr.io/cirruslabs/flutter:3.50.3 AS ui
+FROM debian:bookworm-slim AS ui
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils && rm -rf /var/lib/apt/lists/*
+RUN git clone --depth 1 --branch 3.50.3 https://github.com/flutter/flutter.git /opt/flutter
+ENV PATH="/opt/flutter/bin:${PATH}"
+RUN flutter config --no-analytics && flutter precache --web
 WORKDIR /app
 COPY frontend/ .
 RUN flutter pub get && flutter build web --release --no-web-resources-cdn
